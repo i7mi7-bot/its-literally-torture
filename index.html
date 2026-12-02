@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#e5e7c9" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>我们的游乐场</title>
+    <script type="module" crossorigin src="./assets/index-ZdIGakyQ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-I-NHL9ER.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <div id="game-root" aria-label="我们的游乐场游戏画面"></div>
+      <canvas id="snow-overlay" aria-hidden="true"></canvas>
+
+      <section id="loading-screen" class="loading-screen" aria-label="正在加载游戏">
+        <div class="loading-card">
+          <p class="loading-kicker">旧时游园</p>
+          <p id="loading-title" class="loading-title">正在回到公园……</p>
+          <div class="loading-track" aria-hidden="true"><span id="loading-bar"></span></div>
+          <p id="loading-status" class="loading-status" role="status">准备场景</p>
+          <button id="loading-retry" class="loading-retry" type="button" hidden>重新载入地图</button>
+        </div>
+      </section>
+
+      <header class="topbar">
+        <button id="pause-button" class="corner-button pause-button" type="button" aria-label="暂停" title="暂停"><span aria-hidden="true"></span></button>
+        <button id="memo-button" class="corner-button memo-button" type="button" aria-label="便签本" title="便签本" hidden><img src="./maps/notebook.png" alt="" /></button>
+      </header>
+
+      <div class="interaction-prompt" id="interaction-prompt" aria-live="polite" hidden>
+        <span class="keycap">E</span>
+        <span id="interaction-text">调查红色转盘</span>
+      </div>
+
+      <div id="touch-controls" class="touch-controls" aria-label="触屏操作">
+        <div class="touch-dpad">
+          <button class="touch-key touch-up" type="button" data-touch-direction="up" aria-label="向上移动">↑</button>
+          <button class="touch-key touch-left" type="button" data-touch-direction="left" aria-label="向左移动">←</button>
+          <button class="touch-key touch-down" type="button" data-touch-direction="down" aria-label="向下移动">↓</button>
+          <button class="touch-key touch-right" type="button" data-touch-direction="right" aria-label="向右移动">→</button>
+        </div>
+        <button id="touch-interact" class="touch-interact" type="button" disabled>
+          <strong>E</strong>
+          <span>调查</span>
+        </button>
+      </div>
+
+      <section class="dialogue-panel" id="dialogue-panel" role="dialog" aria-modal="true" aria-labelledby="dialogue-title" hidden>
+        <img id="dialogue-portrait" class="dialogue-portrait" src="./maps/dialogue-portrait.png" alt="" hidden />
+        <div class="dialogue-copy">
+          <h2 id="dialogue-title" hidden></h2>
+          <p id="dialogue-text" aria-live="polite"></p>
+          <form id="code-form" hidden>
+            <label id="code-label" for="code-input">密码</label>
+            <div class="code-entry">
+              <input id="code-input" name="code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required />
+              <button type="submit">确认</button>
+            </div>
+          </form>
+          <div id="dialogue-choices" class="dialogue-choices" hidden>
+            <button id="turn-left" type="button">向左转</button>
+            <button id="turn-right" type="button">向右转</button>
+          </div>
+          <div class="dialogue-footer">
+            <button id="dialogue-close" class="dialogue-close" type="button">继续</button>
+          </div>
+        </div>
+      </section>
+      <div id="item-preview" class="item-preview" hidden>
+        <img class="item-preview-frame" src="./maps/item-frame.png" alt="" />
+        <img id="item-preview-image" class="item-preview-image" alt="" />
+        <p id="item-preview-label" class="item-preview-label"></p>
+      </div>
+
+      <section id="relic-screen" class="relic-screen" aria-label="圈圈留下的文字" tabindex="-1" hidden>
+        <div class="relic-copy">
+          <p>圈圈从我第一天到姥姥家就陪伴着我，一直到我初二那年。</p>
+          <p>本来以为圈圈死掉的那天我会嚎啕大哭，但似乎因为在很久之前就预想过很多次，所以我已经没有眼泪可以流。</p>
+          <p>圈圈，再见，我会一直想着你</p>
+          <span class="relic-hint">点击画面继续</span>
+        </div>
+      </section>
+
+      <dialog class="pause-dialog" id="pause-dialog" aria-label="暂停菜单">
+        <button id="resume-button" type="button">继续游戏</button>
+        <button id="replay-ending" type="button" hidden>回看结局</button>
+        <button id="reset-button" type="button">重新开始</button>
+      </dialog>
+
+      <dialog class="reset-dialog" id="reset-dialog" aria-labelledby="reset-dialog-title">
+        <p id="reset-dialog-title">清除当前进度并重新开始？</p>
+        <div>
+          <button id="cancel-reset" type="button">取消</button>
+          <button id="confirm-reset" type="button">重新开始</button>
+        </div>
+      </dialog>
+
+      <dialog class="memo-dialog" id="memo-dialog" aria-labelledby="memo-title">
+        <div class="memo-head">
+          <h2 id="memo-title">便签本</h2>
+          <span id="memo-season" class="memo-season"></span>
+        </div>
+        <div class="memo-scroll">
+          <section class="memo-section memo-note-section" id="memo-note-section">
+            <img class="memo-note" src="./maps/note.png" alt="掉下来的字条" />
+            <p id="memo-note-text">大树的涂鸦。大树底下的数字281。字条上是312。</p>
+          </section>
+          <section class="memo-section">
+            <h3>现在要做什么</h3>
+            <p id="memo-objective"></p>
+          </section>
+          <section class="memo-section">
+            <h3>公园修复 <span id="memo-repair-count" class="memo-count"></span></h3>
+            <ul id="memo-tasks" class="memo-list memo-task-list"></ul>
+          </section>
+          <section class="memo-section" id="memo-clues-section">
+            <h3>已经记下的线索</h3>
+            <ul id="memo-clues" class="memo-list"></ul>
+          </section>
+          <section class="memo-section" id="memo-items-section">
+            <h3>随身物品</h3>
+            <ul id="memo-items" class="memo-list"></ul>
+          </section>
+        </div>
+        <div class="memo-footer"><button id="memo-close" type="button">合上</button></div>
+      </dialog>
+
+      <section class="ending-screen" id="ending-screen" aria-label="结局" hidden>
+        <div class="ending-card">
+          <p class="ending-kicker">旧时游园</p>
+          <h2 class="ending-title">圈圈，再见。</h2>
+          <p id="ending-line" class="ending-line">雪下得好大呀。</p>
+          <p class="ending-copy">我最好的朋友已经离开我了。<br />游戏结束</p>
+          <div class="ending-actions">
+            <button id="ending-continue" type="button" hidden>再走一走</button>
+            <button id="ending-restart" type="button">重新开始</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </body>
+</html>
